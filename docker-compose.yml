@@ -1,0 +1,23 @@
+services:
+  db:
+    # pgvector/pgvector image is the official image with the pgvector extension preinstalled.
+    # Using pg16 because it's the widest-deployed stable major and matches common prod setups.
+    image: pgvector/pgvector:pg16
+    container_name: musicgpt_search_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: musicgpt
+      POSTGRES_PASSWORD: musicgpt
+      POSTGRES_DB: musicgpt
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U musicgpt -d musicgpt"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
